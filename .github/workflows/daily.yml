@@ -14,21 +14,5 @@ jobs:
     timeout-minutes: 5
     steps:
       - uses: actions/checkout@v4
-      - name: Record today's automated heartbeat
-        shell: bash
-        run: |
-          set -euo pipefail
-          day="$(TZ=Europe/Warsaw date +%F)"
-          mkdir -p activity
-          entry="activity/$day.json"
-          if [[ -f "$entry" ]]; then
-            echo "Today's heartbeat already exists."
-            exit 0
-          fi
-          timestamp="$(date -u +%FT%TZ)"
-          printf '{"date":"%s","recorded_at":"%s","source":"github-actions","automated":true}\n' "$day" "$timestamp" > "$entry"
-          git config user.name Fairizzz
-          git config user.email 240365327+Fairizzz@users.noreply.github.com
-          git add -- "$entry"
-          git commit -m "chore: automated daily heartbeat $day"
-          git push origin HEAD:main
+      - name: Record 5 to 20 automated daily entries
+        run: python3 tools/daily.py
